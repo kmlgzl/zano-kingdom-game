@@ -3,174 +3,665 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zano Realm: Privacy Frontier</title>
+  <title>Zano Crown: Kingdom & Privacy Forge</title>
   <style>
-    :root {
-      --bg: #090d16;
-      --panel: #111827;
-      --border: #1f2937;
-      --accent: #7c3aed;
-      --cyan: #06b6d4;
-      --gold: #f59e0b;
-      --gem: #ec4899;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; user-select: none; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+    body { background: #0c111d; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
-    /* TOP RESOURCE BAR */
+    /* TOP HUD BAR */
     .hud {
-      background: rgba(17, 24, 39, 0.96);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 20px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 2px solid #334155;
+      padding: 8px 16px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      z-index: 10;
+      z-index: 20;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
     }
-    .logo { font-weight: 800; font-size: 1.15rem; color: var(--cyan); letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
-    .res-group { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pill {
-      background: #1e293b;
-      border: 1px solid #334155;
-      padding: 6px 12px;
+    .title-area { display: flex; align-items: center; gap: 10px; }
+    .title-area h1 { font-size: 1.05rem; font-weight: 800; color: #38bdf8; letter-spacing: 0.5px; }
+    .wave-badge { background: #dc2626; color: #fff; font-size: 0.75rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+
+    .res-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .res {
+      background: #0f172a;
+      border: 1px solid #475569;
+      padding: 5px 11px;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
-    .pill small { color: var(--muted); font-weight: 400; font-size: 0.75rem; }
-    .pill.zano { border-color: var(--accent); background: rgba(124, 58, 237, 0.2); color: #ddd6fe; }
+    .res small { color: #94a3b8; font-weight: 400; font-size: 0.72rem; }
+    .res.zano { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.2); color: #ddd6fe; }
 
-    /* MAIN LAYOUT */
-    .workspace {
-      display: grid;
-      grid-template-columns: 1fr 370px;
-      gap: 16px;
-      max-width: 1280px;
-      width: 100%;
-      margin: 16px auto;
-      padding: 0 16px;
-      flex: 1;
+    /* GAME AREA */
+    .main { flex: 1; display: flex; position: relative; overflow: hidden; }
+    canvas { flex: 1; display: block; cursor: pointer; }
+
+    /* RIGHT DRAWER / PANEL */
+    .panel {
+      width: 340px;
+      background: rgba(15, 23, 42, 0.96);
+      border-left: 2px solid #334155;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
     }
-    @media (max-width: 960px) { .workspace { grid-template-columns: 1fr; } }
+    .sec { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+    .sec h3 { font-size: 0.88rem; color: #38bdf8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
 
-    /* INTERACTIVE GAME CANVAS */
-    .canvas-wrap {
-      position: relative;
+    .card-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       background: #0f172a;
-      border: 2px solid #1e293b;
-      border-radius: 14px;
-      overflow: hidden;
-      min-height: 520px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      border: 1px solid #1e293b;
     }
-    canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
-    .canvas-tip {
+    .card-row div h4 { font-size: 0.82rem; color: #f1f5f9; }
+    .card-row div p { font-size: 0.7rem; color: #94a3b8; }
+    .act-btn {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      border: none;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .act-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* SWAP BOX */
+    .rate-info { font-size: 0.73rem; color: #34d399; background: rgba(16, 185, 129, 0.12); padding: 4px 8px; border-radius: 5px; margin-bottom: 8px; font-weight: 600; }
+    .swap-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .swap-row input { flex: 1; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 6px 8px; border-radius: 6px; font-weight: 700; width: 80px; }
+    .swap-res { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 8px; color: #cbd5e1; }
+    .swap-go {
+      width: 100%;
+      background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+      border: none;
+      color: #fff;
+      padding: 9px;
+      border-radius: 7px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .swap-go:disabled { opacity: 0.35; cursor: not-allowed; }
+    .logs { max-height: 85px; overflow-y: auto; margin-top: 8px; font-size: 0.7rem; color: #94a3b8; }
+    .logs div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #1e293b; }
+
+    .controls-hint {
       position: absolute;
       bottom: 12px;
       left: 12px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #334155;
-      padding: 6px 12px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #475569;
+      padding: 7px 12px;
       border-radius: 8px;
-      font-size: 0.8rem;
-      color: #cbd5e1;
+      font-size: 0.78rem;
+      color: #e2e8f0;
       pointer-events: none;
     }
-
-    /* RIGHT SIDEBAR: UPGRADES & IONIC SWAP */
-    .sidebar { display: flex; flex-direction: column; gap: 16px; }
-    .box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-    }
-    .box h2 { font-size: 1rem; margin-bottom: 10px; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
-
-    .upg-item {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .upg-item h4 { font-size: 0.88rem; margin-bottom: 2px; }
-    .upg-item p { font-size: 0.74rem; color: var(--muted); }
-    .btn {
-      background: linear-gradient(135deg, var(--accent), #5b21b6);
-      border: none;
-      color: #fff;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
-
-    /* IONIC SWAP */
-    .rate-pill {
-      background: rgba(6, 182, 212, 0.15);
-      color: var(--cyan);
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 6px;
-      display: inline-block;
-      margin-bottom: 10px;
-    }
-    .swap-input-row { display: flex; gap: 6px; margin-bottom: 8px; }
-    .swap-input-row input {
-      flex: 1;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #fff;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-weight: 700;
-    }
-    .swap-out {
-      background: #0f172a;
-      padding: 10px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      border: 1px solid #1e293b;
-    }
-    .swap-btn {
-      width: 100%;
-      background: linear-gradient(135deg, var(--cyan), var(--accent));
-      border: none;
-      color: #fff;
-      padding: 11px;
-      border-radius: 8px;
-      font-weight: 800;
-      cursor: pointer;
-      font-size: 0.88rem;
-    }
-    .swap-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .log-list { max-height: 110px; overflow-y: auto; margin-top: 10px; font-size: 0.75rem; color: var(--muted); }
-    .log-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #1e293b; }
   </style>
 </head>
 <body>
 
+  <!-- TOP BAR: WOOD, STONE, GOLD, GEM & ZANO -->
   <header class="hud">
-    <div class="logo">🛡️ ZANO REALM: PRIVACY FRONTIER</div>
-    <div class="res-group">
-      <div class="pill">🪵 Wood: <span id="wood">40</span> <small id="woodRate">(+0/s)</small></div>
-      <div class="pill">🪨 Stone: <span id="stone">25</span> <small
+    <div class="title-area">
+      <h1>👑 ZANO CROWN</h1>
+      <span class="wave-badge" id="waveLabel">WAVE 1 • HP 100%</span>
+    </div>
+    <div class="res-bar">
+      <div class="res">🪵 Wood: <span id="wood">60</span> <small id="rWood">(+0/s)</small></div>
+      <div class="res">🪨 Stone: <span id="stone">40</span> <small id="rStone">(+0/s)</small></div>
+      <div class="res">🪙 Gold: <span id="gold">25</span> <small id="rGold">(+0/s)</small></div>
+      <div class="res" style="border-color:#ec4899;">💎 Gem: <span id="gem">100</span> <small id="rGem">(+0/s)</small></div>
+      <div class="res zano">⚡ ZANO: <span id="zano">0.0000</span> <small id="usdTotal">($0.00)</small></div>
+    </div>
+  </header>
+
+  <div class="main">
+    <canvas id="world"></canvas>
+    <div class="controls-hint">
+      ⚔️ Click <b>Trees</b> (Wood), <b>Rocks</b> (Stone), <b>Gold</b>, or <b>Empty Tower Pads</b> to build Defense Towers!
+    </div>
+
+    <aside class="panel">
+      <div class="sec">
+        <h3>🏰 Kingdom Economy</h3>
+        <div id="econList"></div>
+      </div>
+
+      <div class="sec">
+        <h3>🏹 Defense & Combat</h3>
+        <div class="card-row">
+          <div>
+            <h4>Start Next Enemy Wave</h4>
+            <p>Defeat raiders for +30 Gems & Gold</p>
+          </div>
+          <button class="act-btn" id="waveBtn" onclick="spawnWave()">⚔️ Wave</button>
+        </div>
+        <div class="card-row">
+          <div>
+            <h4>Repair Citadel Wall</h4>
+            <p>Restore +50 HP (Cost: 20 Wood, 20 Stone)</p>
+          </div>
+          <button class="act-btn" id="repairBtn" onclick="repairCastle()">🛠️ Repair</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3>🔄 Ionic Swap (Gem ⇄ ZANO)</h3>
+        <div class="rate-info">100 Gems = $0.10 USD (~0.0526 ZANO)</div>
+        <div class="swap-row">
+          <input type="number" id="gemAmt" value="100" min="100" step="100" oninput="calcSwap()" />
+          <button class="act-btn" onclick="maxGem()">MAX</button>
+        </div>
+        <div class="swap-res">
+          <span>Output:</span>
+          <strong id="swapOut" style="color:#38bdf8;">0.0526 ZANO ($0.10)</strong>
+        </div>
+        <button class="swap-go" id="swapBtn" onclick="runSwap()">⚡ Swap Gems for Private ZANO</button>
+        <div class="logs" id="swapLogs"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const ZANO_USD = 1.90;
+    const GEM_RATE_USD = 0.10; // 100 Gem = $0.10
+
+    let state = JSON.parse(localStorage.getItem('zanoCrownV2')) || {
+      wood: 60, stone: 40, gold: 25, gem: 100, zano: 0, usd: 0,
+      hp: 100, maxHp: 100, wave: 1,
+      prod: { lumber: 0, quarry: 0, goldmine: 0, crystal: 0 },
+      towers: [false, false, false, false],
+      logs: []
+    };
+
+    const econDefs = [
+      { id: 'lumber', name: '🪓 Lumber Mill', info: '+4 Wood/sec', cost: { wood: 25, stone: 10 } },
+      { id: 'quarry', name: '⛏️ Stone Quarry', info: '+4 Stone/sec', cost: { wood: 30, stone: 15 } },
+      { id: 'goldmine', name: '🪙 Royal Mint', info: '+3 Gold/sec', cost: { wood: 50, stone: 40, gold: 10 } },
+      { id: 'crystal', name: '💎 Zarcanum Extractor', info: '+6 Gems/sec', cost: { wood: 90, stone: 70, gold: 35 } }
+    ];
+
+    const canvas = document.getElementById('world');
+    const ctx = canvas.getContext('2d');
+    let W = 800, H = 600;
+
+    function resize() {
+      W = canvas.width = canvas.parentElement.clientWidth - 340;
+      H = canvas.height = canvas.parentElement.clientHeight;
+      if (W < 300) W = canvas.width = window.innerWidth;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // MAP ENTITIES (Relative coordinates 0..1)
+    const resourceSpots = [
+      { type: 'wood', x: 0.16, y: 0.22, r: 30, hit: 0 },
+      { type: 'wood', x: 0.24, y: 0.78, r: 30, hit: 0 },
+      { type: 'stone', x: 0.78, y: 0.20, r: 28, hit: 0 },
+      { type: 'stone', x: 0.84, y: 0.76, r: 28, hit: 0 },
+      { type: 'gold', x: 0.20, y: 0.50, r: 26, hit: 0 },
+      { type: 'gem', x: 0.80, y: 0.48, r: 26, hit: 0 }
+    ];
+
+    // 4 TOWER PADS AROUND THE WINDING ROAD
+    const towerPads = [
+      { x: 0.38, y: 0.34, cd: 0 },
+      { x: 0.62, y: 0.34, cd: 0 },
+      { x: 0.38, y: 0.66, cd: 0 },
+      { x: 0.62, y: 0.66, cd: 0 }
+    ];
+
+    let enemies = [];
+    let arrows = [];
+    let pops = [];
+    let peasants = [
+      { x: 0.45, y: 0.5, tx: 0.16, ty: 0.22 },
+      { x: 0.55, y: 0.5, tx: 0.78, ty: 0.20 },
+      { x: 0.50, y: 0.45, tx: 0.20, ty: 0.50 }
+    ];
+
+    function addPop(x, y, txt, col) {
+      pops.push({ x, y, txt, col, life: 45 });
+    }
+
+    function spawnWave() {
+      if (enemies.length > 0) return;
+      const count = 3 + state.wave * 2;
+      for (let i = 0; i < count; i++) {
+        const fromLeft = i % 2 === 0;
+        enemies.push({
+          x: fromLeft ? -30 - i * 45 : W + 30 + i * 45,
+          y: H * 0.5 + (Math.random() - 0.5) * 40,
+          hp: 30 + state.wave * 15,
+          maxHp: 30 + state.wave * 15,
+          speed: 0.75 + Math.min(0.8, state.wave * 0.05)
+        });
+      }
+      updateUI();
+    }
+
+    function repairCastle() {
+      if (state.wood < 20 || state.stone < 20 || state.hp >= state.maxHp) return;
+      state.wood -= 20;
+      state.stone -= 20;
+      state.hp = Math.min(state.maxHp, state.hp + 50);
+      addPop(W * 0.5, H * 0.5 - 40, '+50 CASTLE HP', '#4ade80');
+      updateUI();
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      // 1. Check Tower Pads (Cost: 30 Wood, 20 Stone)
+      for (let i = 0; i < towerPads.length; i++) {
+        const p = towerPads[i];
+        const px = p.x * W, py = p.y * H;
+        if (Math.hypot(mx - px, my - py) <= 26) {
+          if (!state.towers[i]) {
+            if (state.wood >= 30 && state.stone >= 20) {
+              state.wood -= 30;
+              state.stone -= 20;
+              state.towers[i] = true;
+              addPop(px, py - 20, 'TOWER BUILT!', '#38bdf8');
+              updateUI();
+            } else {
+              addPop(px, py - 20, 'Need 30 Wood & 20 Stone', '#f87171');
+            }
+          }
+          return;
+        }
+      }
+
+      // 2. Check Enemies (Click to smite with lightning!)
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const en = enemies[i];
+        if (Math.hypot(mx - en.x, my - en.y) <= 24) {
+          en.hp -= 25;
+          addPop(en.x, en.y - 18, '-25 ⚡', '#fbbf24');
+          if (en.hp <= 0) {
+            state.gold += 5;
+            state.gem += 6;
+            addPop(en.x, en.y - 30, '+6 Gems +5 Gold', '#f472b6');
+            enemies.splice(i, 1);
+            checkWaveClear();
+          }
+          updateUI();
+          return;
+        }
+      }
+
+      // 3. Check Resource Nodes
+      for (const s of resourceSpots) {
+        const sx = s.x * W, sy = s.y * H;
+        if (Math.hypot(mx - sx, my - sy) <= s.r + 8) {
+          s.hit = 8;
+          if (s.type === 'wood') { state.wood += 6; addPop(sx, sy - 20, '+6 Wood', '#4ade80'); }
+          if (s.type === 'stone') { state.stone += 5; addPop(sx, sy - 20, '+5 Stone', '#cbd5e1'); }
+          if (s.type === 'gold') { state.gold += 4; addPop(sx, sy - 20, '+4 Gold', '#fbbf24'); }
+          if (s.type === 'gem') { state.gem += 10; addPop(sx, sy - 20, '+10 Gems', '#ec4899'); }
+          updateUI();
+          return;
+        }
+      }
+    });
+
+    function checkWaveClear() {
+      if (enemies.length === 0) {
+        state.gem += 30;
+        state.gold += 15;
+        state.wave++;
+        addPop(W * 0.5, H * 0.35, `WAVE CLEARED! +30 GEMS`, '#34d399');
+      }
+    }
+
+    function drawTerrain() {
+      // Rich Grass Meadow Background
+      const grad = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, W * 0.7);
+      grad.addColorStop(0, '#1e3a2f');
+      grad.addColorStop(1, '#0f241d');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Stone Road across the map
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, H * 0.5 - 24, W, 48);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(0, H * 0.5 - 24, W, 48);
+
+      // River & Wooden Bridge detail
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(W * 0.28, 0, 26, H);
+      ctx.fillStyle = '#78350f'; // Bridge over river
+      ctx.fillRect(W * 0.28 - 4, H * 0.5 - 26, 34, 52);
+    }
+
+    function drawCastle() {
+      const cx = W * 0.5, cy = H * 0.5;
+      // Outer Wall Courtyard
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(cx - 56, cy - 56, 112, 112, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      // Corner Battlements
+      [[-52, -52], [36, -52], [-52, 36], [36, 36]].forEach(([dx, dy]) => {
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(cx + dx, cy + dy, 16, 16);
+      });
+
+      // Central Keep
+      ctx.fillStyle = '#4c1d95';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#a78bfa';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = '26px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('👑', cx, cy - 2);
+
+      // Castle HP Bar
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cx - 40, cy + 40, 80, 8);
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(cx - 40, cy + 40, 80 * (state.hp / state.maxHp), 8);
+    }
+
+    function drawResources() {
+      resourceSpots.forEach(s => {
+        const sx = s.x * W + (s.hit > 0 ? (Math.random() - 0.5) * 6 : 0);
+        const sy = s.y * H;
+        if (s.hit > 0) s.hit--;
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.75)';
+        ctx.fill();
+        ctx.strokeStyle = s.type === 'wood' ? '#22c55e' : s.type === 'stone' ? '#94a3b8' : s.type === 'gold' ? '#f59e0b' : '#ec4899';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = '26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const icon = s.type === 'wood' ? '🌲' : s.type === 'stone' ? '⛰️' : s.type === 'gold' ? '🪙' : '💎';
+        ctx.fillText(icon, sx, sy - 3);
+
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(s.type.toUpperCase(), sx, sy + 20);
+      });
+    }
+
+    function drawTowersAndCombat() {
+      const cx = W * 0.5, cy = H * 0.5;
+
+      // Tower Pads & Built Towers
+      towerPads.forEach((p, idx) => {
+        const px = p.x * W, py = p.y * H;
+        if (!state.towers[idx]) {
+          ctx.beginPath();
+          ctx.arc(px, py, 22, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+          ctx.fill();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.font = 'bold 9px sans-serif';
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillText('+TOWER', px, py - 3);
+          ctx.fillText('30W 20S', px, py + 8);
+        } else {
+          // Built Arcane Zano Tower
+          ctx.beginPath();
+          ctx.arc(px, py, 24, 0, Math.PI * 2);
+          ctx.fillStyle = '#312e81';
+          ctx.fill();
+          ctx.strokeStyle = '#06b6d4';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.font = '22px sans-serif';
+          ctx.fillText('🗼', px, py);
+
+          // Tower Auto-Shoot
+          if (p.cd > 0) p.cd--;
+          if (p.cd === 0 && enemies.length > 0) {
+            const target = enemies.find(en => Math.hypot(en.x - px, en.y - py) < 230);
+            if (target) {
+              arrows.push({ x: px, y: py, target, dmg: 18 });
+              p.cd = 45;
+            }
+          }
+        }
+      });
+
+      // Projectiles
+      for (let i = arrows.length - 1; i >= 0; i--) {
+        const a = arrows[i];
+        if (!enemies.includes(a.target)) { arrows.splice(i, 1); continue; }
+        const dx = a.target.x - a.x, dy = a.target.y - a.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 10) {
+          a.target.hp -= a.dmg;
+          if (a.target.hp <= 0) {
+            const idx = enemies.indexOf(a.target);
+            if (idx > -1) {
+              state.gold += 5;
+              state.gem += 6;
+              addPop(a.target.x, a.target.y - 20, '+6 Gems', '#ec4899');
+              enemies.splice(idx, 1);
+              checkWaveClear();
+              updateUI();
+            }
+          }
+          arrows.splice(i, 1);
+        } else {
+          a.x += (dx / d) * 6;
+          a.y += (dy / d) * 6;
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#06b6d4';
+          ctx.fill();
+        }
+      }
+
+      // Enemies Marching Toward Castle
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const en = enemies[i];
+        const dx = cx - en.x, dy = cy - en.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 52) {
+          state.hp = Math.max(10, state.hp - 8);
+          addPop(cx, cy - 35, '-8 CASTLE HP!', '#ef4444');
+          enemies.splice(i, 1);
+          checkWaveClear();
+          updateUI();
+          continue;
+        }
+        en.x += (dx / d) * en.speed;
+        en.y += (dy / d) * en.speed;
+
+        ctx.font = '24px sans-serif';
+        ctx.fillText('👹', en.x, en.y);
+        // Enemy HP Bar
+        ctx.fillStyle = '#000';
+        ctx.fillRect(en.x - 14, en.y - 20, 28, 4);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(en.x - 14, en.y - 20, 28 * (en.hp / en.maxHp), 4);
+      }
+
+      // Peasants gathering resources visually
+      peasants.forEach(p => {
+        const tx = p.tx * W, ty = p.ty * H;
+        const px = p.x * W, py = p.y * H;
+        const dx = tx - px, dy = ty - py;
+        const d = Math.hypot(dx, dy);
+        if (d < 10) {
+          if (Math.hypot(p.tx - 0.5, p.ty - 0.5) < 0.05) {
+            const r = resourceSpots[Math.floor(Math.random() * resourceSpots.length)];
+            p.tx = r.x; p.ty = r.y;
+          } else {
+            p.tx = 0.5; p.ty = 0.5;
+          }
+        } else {
+          p.x += ((dx / d) * 1.1) / W;
+          p.y += ((dy / d) * 1.1) / H;
+        }
+        ctx.font = '16px sans-serif';
+        ctx.fillText('👷', p.x * W, p.y * H);
+      });
+
+      // Floating Popups
+      for (let i = pops.length - 1; i >= 0; i--) {
+        const p = pops[i];
+        p.y -= 0.9;
+        p.life--;
+        ctx.globalAlpha = Math.max(0, p.life / 45);
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillStyle = p.col;
+        ctx.fillText(p.txt, p.x, p.y);
+        ctx.globalAlpha = 1;
+        if (p.life <= 0) pops.splice(i, 1);
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      drawTerrain();
+      drawResources();
+      drawCastle();
+      drawTowersAndCombat();
+      requestAnimationFrame(loop);
+    }
+
+    // ECONOMY & SWAP
+    function getEconCost(item) {
+      const m = Math.pow(1.35, state.prod[item.id]);
+      const res = {};
+      for (let k in item.cost) res[k] = Math.floor(item.cost[k] * m);
+      return res;
+    }
+
+    function canAfford(cost) {
+      for (let k in cost) if ((state[k] || 0) < cost[k]) return false;
+      return true;
+    }
+
+    function buyEcon(id) {
+      const item = econDefs.find(x => x.id === id);
+      const cost = getEconCost(item);
+      if (!canAfford(cost)) return;
+      for (let k in cost) state[k] -= cost[k];
+      state.prod[id]++;
+      updateUI();
+    }
+
+    function maxGem() {
+      const m = Math.floor(state.gem / 100) * 100;
+      document.getElementById('gemAmt').value = m >= 100 ? m : 100;
+      calcSwap();
+    }
+
+    function calcSwap() {
+      const g = parseFloat(document.getElementById('gemAmt').value) || 0;
+      const usd = (g / 100) * GEM_RATE_USD;
+      const zano = usd / ZANO_USD;
+      document.getElementById('swapOut').innerText = `${zano.toFixed(4)} ZANO ($${usd.toFixed(2)})`;
+      document.getElementById('swapBtn').disabled = g < 100 || state.gem < g;
+    }
+
+    function runSwap() {
+      const g = parseFloat(document.getElementById('gemAmt').value) || 0;
+      if (g < 100 || state.gem < g) return;
+      const usd = (g / 100) * GEM_RATE_USD;
+      const zano = usd / ZANO_USD;
+      state.gem -= g;
+      state.zano += zano;
+      state.usd += usd;
+      state.logs.unshift({ tx: 'tx_' + Math.random().toString(36).slice(2, 8), g, z: zano.toFixed(4) });
+      if (state.logs.length > 6) state.logs.pop();
+      updateUI();
+    }
+
+    function updateUI() {
+      localStorage.setItem('zanoCrownV2', JSON.stringify(state));
+      document.getElementById('wood').innerText = Math.floor(state.wood);
+      document.getElementById('stone').innerText = Math.floor(state.stone);
+      document.getElementById('gold').innerText = Math.floor(state.gold);
+      document.getElementById('gem').innerText = Math.floor(state.gem);
+      document.getElementById('zano').innerText = state.zano.toFixed(4);
+      document.getElementById('usdTotal').innerText = `($${state.usd.toFixed(2)})`;
+      document.getElementById('waveLabel').innerText = `WAVE ${state.wave} • HP ${state.hp}%`;
+
+      document.getElementById('rWood').innerText = `(+${state.prod.lumber * 4}/s)`;
+      document.getElementById('rStone').innerText = `(+${state.prod.quarry * 4}/s)`;
+      document.getElementById('rGold').innerText = `(+${state.prod.goldmine * 3}/s)`;
+      document.getElementById('rGem').innerText = `(+${state.prod.crystal * 6}/s)`;
+
+      document.getElementById('waveBtn').disabled = enemies.length > 0;
+      document.getElementById('repairBtn').disabled = state.wood < 20 || state.stone < 20 || state.hp >= state.maxHp;
+
+      const list = document.getElementById('econList');
+      list.innerHTML = econDefs.map(it => {
+        const c = getEconCost(it);
+        const cTxt = Object.entries(c).map(([k, v]) => `${v}${k[0].toUpperCase()}`).join(' ');
+        return `
+          <div class="card-row">
+            <div>
+              <h4>${it.name} (Lv.${state.prod[it.id]})</h4>
+              <p>${it.info} • Cost: ${cTxt}</p>
+            </div>
+            <button class="act-btn" ${canAfford(c) ? '' : 'disabled'} onclick="buyEcon('${it.id}')">Build</button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('swapLogs').innerHTML = state.logs.map(l => `
+        <div><span>🔒 ${l.tx} (${l.g} Gem)</span><strong style="color:#34d399">+${l.z} ZANO</strong></div>
+      `).join('');
+
+      calcSwap();
+    }
+
+    setInterval(() => {
+      state.wood += state.prod.lumber * 4;
+      state.stone += state.prod.quarry * 4;
+      state.gold += state.prod.goldmine * 3;
+      state.gem += state.prod.crystal * 6;
+      updateUI();
+    }, 1000);
+
+    // Auto-start first wave after 2 seconds
+    setTimeout(spawnWave, 2000);
+    updateUI();
+    loop();
+  </script>
+</body>
+</html>
